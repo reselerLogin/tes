@@ -1346,17 +1346,13 @@
       } catch (err) { showToast("Gagal reset: " + err.message); }
     };
 
-    window.cancelDepositById = async (reqId) => {
+        window.cancelDepositById = async (reqId) => {
       if (!reqId) return;
       clearErr(depErrBanner);
       try {
-        const res = await authFetch(`${SUPABASE_URL}/rest/v1/permintaan_saldo?id=eq.${encodeURIComponent(reqId)}`, {
-          method: "PATCH",
-          body: JSON.stringify({ status: "batal" }),
-        });
-        const bodyText = await res.text().catch(() => "");
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${bodyText || "Gagal membatalkan deposit"}`);
+        const res = await rpcCall("batal_deposit_pending", { p_id: reqId });
+        if (!res || !res.ok) {
+          throw new Error((res && res.error) || "Gagal membatalkan deposit");
         }
         showToast("Deposit berhasil dibatalkan!");
         await loadMyRequests();
