@@ -2,6 +2,7 @@ window.AppViews = window.AppViews || {};
 
 window.AppViews["buat-key"] = {
   myKeys: [],
+  keySearch: "",
   lastCreatedKey: "",
   selectedPkg: "6 JAM",
   selectedPrice: 3000,
@@ -45,6 +46,7 @@ window.AppViews["buat-key"] = {
             <span class="label-muted" style="margin-bottom:0;">KEY TERBARU SAYA</span>
             <button type="button" class="btn-sm" id="btnReloadMyKeys" style="padding:4px 8px;font-size:8px;">REFRESH</button>
           </div>
+          <input type="text" class="input-field" id="searchMyKeys" placeholder="Cari kode key..." style="margin-bottom:10px;" autocomplete="off" />
           <div id="myKeysContainer"><div class="empty-msg">Memuat key...</div></div>
         </div>
       </section>
@@ -52,6 +54,7 @@ window.AppViews["buat-key"] = {
 
     this.selectedPkg = "6 JAM";
     this.selectedPrice = 3000;
+    this.keySearch = "";
 
     document.querySelectorAll("#pkgChips .pkg-chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -64,6 +67,11 @@ window.AppViews["buat-key"] = {
 
     document.getElementById("btnRandomKey").addEventListener("click", () => {
       document.getElementById("newKeyInput").value = String(Math.floor(10000000 + Math.random() * 90000000));
+    });
+
+    document.getElementById("searchMyKeys").addEventListener("input", (e) => {
+      this.keySearch = String(e.target.value || "").trim().toLowerCase();
+      this.renderKeysList();
     });
 
     document.getElementById("btnReloadMyKeys").addEventListener("click", () => {
@@ -115,11 +123,19 @@ window.AppViews["buat-key"] = {
   renderKeysList() {
     const container = document.getElementById("myKeysContainer");
     if (!container) return;
-    if (!this.myKeys.length) {
-      container.innerHTML = `<div class="empty-msg">Belum ada key yang dibuat.</div>`;
+
+    const filtered = this.myKeys.filter(k => {
+      if (!this.keySearch) return true;
+      const code = String(k.Kode_kunci || "").toLowerCase();
+      return code.includes(this.keySearch);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-msg">${this.myKeys.length ? "Key tidak ditemukan." : "Belum ada key yang dibuat."}</div>`;
       return;
     }
-    container.innerHTML = this.myKeys.slice(0, 20).map(k => {
+
+    container.innerHTML = filtered.slice(0, 20).map(k => {
       const code = String(k.Kode_kunci || "");
       const safeCode = code.replace(/'/g, "\\'");
       const badgeCls = k.aktif !== true ? "off" : (k.expired_at ? "active" : "idle");
