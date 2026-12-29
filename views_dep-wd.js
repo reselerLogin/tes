@@ -1,0 +1,349 @@
+window.AppViews = window.AppViews || {};
+
+window.AppViews["dep-wd"] = {
+  myRequests: [],
+  lastQrisRef: "",
+  lastNominalBayar: 0,
+  activePendingDepositId: null,
+  mode: "deposit",
+
+  render(container) {
+    container.innerHTML = `
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted">DEPOSIT & WITHDRAW (PERSETUJUAN DB)</span>
+          <div class="mode-grid" id="depWdModeChips">
+            <button type="button" class="pkg-chip active" data-mode="deposit">
+              <span class="pkg-dur">DEPOSIT</span><span class="pkg-price">QRIS ONLY</span>
+            </button>
+            <button type="button" class="pkg-chip" data-mode="withdraw">
+              <span class="pkg-dur">WITHDRAW</span><span class="pkg-price" style="color:#f87171;">TARIK SALDO</span>
+            </button>
+          </div>
+
+          <div id="formDepositBox">
+            <span class="qris-locked-pill">METODE: QRIS ONLY (TERKUNCI)</span>
+            <div class="pending-lock-banner hidden" id="depPendingBanner">
+              Ada deposit yang masih <b>PENDING</b>. Selesaikan atau batalkan deposit tersebut sebelum membuat transaksi baru.
+            </div>
+            <span class="field-label">NOMINAL DASAR DEPOSIT (RP)</span>
+            <input type="number" class="input-field" id="depNominalInput" placeholder="Contoh: 10000" min="1000" />
+            <span class="field-label">CATATAN (OPSIONAL)</span>
+            <input type="text" class="input-field" id="depCatatanInput" placeholder="Contoh: Top up saldo" />
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btnAskDeposit">AJUKAN DEPOSIT QRIS</button>
+            </div>
+            <div class="err-banner hidden" id="depErrBanner"></div>
+
+            <div class="qris-box hidden" id="qrisPaymentBox">
+              <div class="success-head" style="color:var(--accent-light);">
+                <span>QRIS MENUNGGU PERSETUJUAN DB</span>
+                <span id="qrisRefBadge" style="font-size:9px;color:#facc15;">-</span>
+              </div>
+              <div class="qris-img-wrap">
+                <img id="qrisDbImg" src="" alt="QRIS INFO A1" />
+                <div class="empty-msg" id="qrisImgFallback" style="padding:0;display:none;">
+                  QRIS belum diatur di <code>pengaturan_sistem.qris_url</code>.
+                </div>
+              </div>
+              <div class="success-body" id="qrisPaymentBody"></div>
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn-secondary" id="btnCopyNominalBayar" style="flex:1;">SALIN TOTAL BAYAR</button>
+                <button type="button" class="btn-secondary" id="btnCopyQrisRef" style="flex:1;">SALIN ID</button>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn-danger-full" id="btnCancelPendingDeposit">BATALKAN DEPOSIT</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="formWithdrawBox" class="hidden">
+            <span class="field-label">METODE TUJUAN</span>
+            <select class="input-field" id="wdMethodInput">
+              <option value="DANA">DANA</option>
+              <option value="OVO">OVO</option>
+              <option value="GoPay">GoPay</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+            <span class="field-label">NOMOR E-WALLET / REKENING</span>
+            <input type="text" class="input-field" id="wdDestInput" placeholder="Contoh: 081234567890" />
+            <span class="field-label">NOMINAL WITHDRAW (RP)</span>
+            <input type="number" class="input-field" id="wdNominalInput" placeholder="Contoh: 25000" min="1000" />
+            <span class="field-label">CATATAN (OPSIONAL)</span>
+            <input type="text" class="input-field" id="wdCatatanInput" placeholder="Contoh: Pencairan komisi" />
+            <p style="font-size:8.5px;color:#94a3b8;margin-top:8px;line-height:1.45;">
+              * Saat withdraw diajukan, saldo langsung terpotong sementara. Jika ditolak admin, saldo dikembalikan.
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btnAskWithdraw">AJUKAN WITHDRAW</button>
+            </div>
+            <div class="err-banner hidden" id="wdErrBanner"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chamfer-card" style="margin-top:14px;">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="label-muted" style="margin-bottom:0;">PENGAJUAN SAYA</span>
+            <button type="button" class="btn-sm" id="btnReloadDepWd" style="padding:4px 8px;font-size:8px;">REFRESH</button>
+          </div>
+          <div id="depWdListContainer"><div class="empty-msg">Memuat pengajuan...</div></div>
+        </div>
+      </section>
+    `;
+
+    this.mode = "deposit";
+
+    document.querySelectorAll("#depWdModeChips .pkg-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#depWdModeChips .pkg-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        this.mode = chip.dataset.mode;
+        document.getElementById("formDepositBox").classList.toggle("hidden", this.mode !== "deposit");
+        document.getElementById("formWithdrawBox").classList.toggle("hidden", this.mode !== "withdraw");
+      });
+    });
+
+    document.getElementById("btnReloadDepWd").addEventListener("click", () => {
+      this.loadMyRequests();
+      showToast("Pengajuan diperbarui!");
+    });
+
+    document.getElementById("btnCancelPendingDeposit").addEventListener("click", () => {
+      if (this.activePendingDepositId) this.cancelDepositById(this.activePendingDepositId);
+    });
+
+    document.getElementById("btnCopyNominalBayar").addEventListener("click", () => {
+      if (this.lastNominalBayar) copyText(String(this.lastNominalBayar));
+    });
+
+    document.getElementById("btnCopyQrisRef").addEventListener("click", () => {
+      if (this.lastQrisRef) copyText(this.lastQrisRef);
+    });
+
+    document.getElementById("btnAskDeposit").addEventListener("click", () => this.submitDeposit());
+    document.getElementById("btnAskWithdraw").addEventListener("click", () => this.submitWithdraw());
+
+    this.loadMyRequests();
+  },
+
+  showErr(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    showToast(msg);
+  },
+
+  clearErr(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = "";
+    el.classList.add("hidden");
+  },
+
+  applyQrisImage(url) {
+    const clean = (url || "").trim();
+    const img = document.getElementById("qrisDbImg");
+    const fb = document.getElementById("qrisImgFallback");
+    if (!img || !fb) return;
+    if (clean) { img.src = clean; img.style.display = "block"; fb.style.display = "none"; }
+    else { img.removeAttribute("src"); img.style.display = "none"; fb.style.display = "block"; }
+  },
+
+  getPendingDeposit() {
+    return this.myRequests.find(
+      r => String(r.tipe || "").toLowerCase() === "deposit" && String(r.status || "").toLowerCase() === "pending"
+    ) || null;
+  },
+
+  syncPendingUI() {
+    const pendingDep = this.getPendingDeposit();
+    const banner = document.getElementById("depPendingBanner");
+    const nominalInput = document.getElementById("depNominalInput");
+    const catatanInput = document.getElementById("depCatatanInput");
+    const btnAsk = document.getElementById("btnAskDeposit");
+    const qrisBox = document.getElementById("qrisPaymentBox");
+    if (!banner || !qrisBox) return;
+
+    if (pendingDep) {
+      this.activePendingDepositId = pendingDep.id;
+      banner.classList.remove("hidden");
+      nominalInput.disabled = true;
+      catatanInput.disabled = true;
+      btnAsk.disabled = true;
+
+      const refLabel = shortRef(pendingDep);
+      const nominalTransfer = pendingDep.nominal_transfer || pendingDep.nominal || 0;
+      this.lastQrisRef = refLabel;
+      this.lastNominalBayar = nominalTransfer;
+      this.applyQrisImage(qrisUrlFromDB);
+      document.getElementById("qrisRefBadge").textContent = "#" + refLabel;
+      document.getElementById("qrisPaymentBody").innerHTML =
+        `ID: <b>#${escapeHtml(refLabel)}</b><br>Kode Unik: <b style="color:#facc15;">${escapeHtml(pendingDep.kode_unik || 0)}</b><br>Nominal Dasar: ${formatRp(pendingDep.nominal)}<br>Total Transfer: <b style="color:#4ade80;">${formatRp(nominalTransfer)}</b><br>Status: <b>Menunggu persetujuan admin/DB (saldo belum berubah)</b>`;
+      qrisBox.classList.remove("hidden");
+    } else {
+      this.activePendingDepositId = null;
+      banner.classList.add("hidden");
+      nominalInput.disabled = false;
+      catatanInput.disabled = false;
+      btnAsk.disabled = false;
+      qrisBox.classList.add("hidden");
+    }
+  },
+
+  statusBadge(status) {
+    const s = String(status || "pending").toLowerCase();
+    if (s === "approved") return `<span class="badge active">APPROVED</span>`;
+    if (s === "rejected") return `<span class="badge off">REJECTED</span>`;
+    if (s === "batal" || s === "cancelled" || s === "canceled") return `<span class="badge off">BATAL</span>`;
+    return `<span class="badge idle">PENDING</span>`;
+  },
+
+  renderList() {
+    const container = document.getElementById("depWdListContainer");
+    if (!container) return;
+    if (!this.myRequests.length) {
+      container.innerHTML = `<div class="empty-msg">Belum ada pengajuan deposit/withdraw.</div>`;
+      return;
+    }
+    container.innerHTML = this.myRequests.slice(0, 25).map(r => {
+      const tipe = String(r.tipe || "").toUpperCase();
+      const isDep = tipe === "DEPOSIT";
+      const isPending = String(r.status || "pending").toLowerCase() === "pending";
+      const refLabel = shortRef(r);
+      const nominalTransfer = r.nominal_transfer || r.nominal || 0;
+      const kodeUnik = (isDep && r.kode_unik) ? ` • Kode Unik: <b>${escapeHtml(r.kode_unik)}</b>` : "";
+      const meta = isDep
+        ? `Metode: QRIS • Dasar: ${formatRp(r.nominal)}${kodeUnik} • Transfer: <b>${formatRp(nominalTransfer)}</b>`
+        : `Tujuan: ${escapeHtml(r.metode || "-")} (${escapeHtml(r.tujuan || "-")}) • Nominal: <b>${formatRp(r.nominal)}</b><br><span style="color:#facc15;">Saldo sudah terpotong sementara (menunggu konfirmasi admin)</span>`;
+      const cancelBtn = (isDep && isPending)
+        ? `<div style="margin-top:8px;"><button type="button" class="btn-danger-full" style="padding:8px;font-size:9px;" onclick="window.AppViews['dep-wd'].cancelDepositById('${escapeHtml(r.id)}')">BATALKAN DEPOSIT</button></div>`
+        : "";
+      return `
+        <div class="key-item">
+          <div class="key-top"><span class="key-code">${escapeHtml(tipe)} • #${escapeHtml(refLabel)}</span>${this.statusBadge(r.status)}</div>
+          <div class="key-meta">${meta}${r.catatan ? `<br>Catatan: ${escapeHtml(r.catatan)}` : ""}<br>Waktu: ${formatDate(r.created_at)}</div>
+          ${cancelBtn}
+        </div>`;
+    }).join("");
+  },
+
+  async loadMyRequests() {
+    const uid = authSession && authSession.user && authSession.user.id;
+    if (!uid) return;
+    try {
+      const res = await authFetch(`${SUPABASE_URL}/rest/v1/permintaan_saldo?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc&limit=50`);
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} ${errTxt}`);
+      }
+      this.myRequests = await res.json();
+      this.syncPendingUI();
+      this.renderList();
+    } catch (err) {
+      const el = document.getElementById("depWdListContainer");
+      if (el) el.innerHTML = `<div class="empty-msg">Gagal memuat pengajuan: ${escapeHtml(err.message)}</div>`;
+    }
+  },
+
+  async cancelDepositById(reqId) {
+    if (!reqId) return;
+    this.clearErr("depErrBanner");
+    try {
+      const res = await rpcCall("batal_deposit_pending", { p_id: reqId });
+      if (!res || !res.ok) throw new Error((res && res.error) || "Gagal membatalkan deposit");
+      showToast("Deposit berhasil dibatalkan!");
+      await this.loadMyRequests();
+    } catch (err) {
+      this.showErr("depErrBanner", "Gagal batal deposit: " + err.message);
+    }
+  },
+
+  async submitDeposit() {
+    this.clearErr("depErrBanner");
+    if (this.getPendingDeposit()) {
+      this.showErr("depErrBanner", "Masih ada deposit PENDING! Batalkan dulu sebelum buat baru.");
+      return;
+    }
+    const nominal = parseInt(document.getElementById("depNominalInput").value || "0", 10);
+    const catatan = document.getElementById("depCatatanInput").value.trim();
+    if (!nominal || nominal < 1000) { this.showErr("depErrBanner", "Minimal deposit Rp1.000!"); return; }
+    const kodeUnik = Math.floor(100 + Math.random() * 899);
+    const nominalTransfer = nominal + kodeUnik;
+    const btn = document.getElementById("btnAskDeposit");
+    btn.disabled = true;
+
+    try {
+      const uid = authSession && authSession.user && authSession.user.id;
+      const res = await authFetch(`${SUPABASE_URL}/rest/v1/permintaan_saldo`, {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({
+          user_id: uid, tipe: "deposit", metode: "QRIS",
+          nominal, kode_unik: kodeUnik, nominal_transfer: nominalTransfer,
+          catatan: catatan || null, status: "pending",
+        }),
+      });
+      const bodyText = await res.text().catch(() => "");
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${bodyText || "Permintaan ditolak Supabase"}`);
+      document.getElementById("depNominalInput").value = "";
+      document.getElementById("depCatatanInput").value = "";
+      showToast("Pengajuan deposit QRIS terkirim!");
+      await this.loadMyRequests();
+    } catch (err) {
+      this.showErr("depErrBanner", "Gagal kirim deposit: " + err.message);
+      this.syncPendingUI();
+    }
+  },
+
+  submitWithdraw() {
+    this.clearErr("wdErrBanner");
+    const metode = document.getElementById("wdMethodInput").value;
+    const tujuan = document.getElementById("wdDestInput").value.trim();
+    const nominal = parseInt(document.getElementById("wdNominalInput").value || "0", 10);
+    const catatan = document.getElementById("wdCatatanInput").value.trim();
+    const saldoNow = Number((myProfile && myProfile.saldo) || 0);
+    if (!tujuan || !nominal || nominal < 1000) { this.showErr("wdErrBanner", "Isi tujuan & minimal Rp1.000!"); return; }
+    if (saldoNow < nominal) { this.showErr("wdErrBanner", "Saldo tidak cukup!"); return; }
+
+    const estimasiSisa = saldoNow - nominal;
+    openConfirmModal(
+      "KONFIRMASI WITHDRAW",
+      `Tujuan: <b>${escapeHtml(metode)} - ${escapeHtml(tujuan)}</b><br>Nominal: <b style="color:#f87171;">-${formatRp(nominal)}</b><br>Estimasi Sisa Saldo: <b style="color:#4ade80;">${formatRp(estimasiSisa)}</b><br>Status: <b>PENDING (saldo langsung terpotong sementara)</b>`,
+      async () => {
+        try {
+          const uid = authSession && authSession.user && authSession.user.id;
+          const res = await authFetch(`${SUPABASE_URL}/rest/v1/permintaan_saldo`, {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({
+              user_id: uid, tipe: "withdraw", metode, tujuan,
+              nominal, kode_unik: 0, nominal_transfer: nominal,
+              catatan: catatan || null, status: "pending",
+            }),
+          });
+          const bodyText = await res.text().catch(() => "");
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${bodyText || "Permintaan ditolak Supabase"}`);
+
+          const patchRes = await authFetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}`, {
+            method: "PATCH", body: JSON.stringify({ saldo: estimasiSisa }),
+          });
+          if (patchRes.ok && myProfile) {
+            myProfile.saldo = estimasiSisa;
+            writeCache(CACHE_PROFILE_KEY, myProfile);
+          }
+
+          document.getElementById("wdDestInput").value = "";
+          document.getElementById("wdNominalInput").value = "";
+          document.getElementById("wdCatatanInput").value = "";
+          showToast("Withdraw diajukan & saldo terpotong sementara!");
+          await Promise.all([loadMyProfile(true), this.loadMyRequests()]);
+        } catch (err) {
+          this.showErr("wdErrBanner", "Gagal kirim withdraw: " + err.message);
+        }
+      }
+    );
+  }
+};
