@@ -72,8 +72,7 @@ window.AppViews["dep-wd"] = {
               <button type="button" class="quick-nominal-btn" data-nominal="45000">45.000</button>
               <button type="button" class="quick-nominal-btn" data-nominal="50000">50.000</button>
             </div>
-            <span class="field-label">CATATAN (OPSIONAL)</span>
-            <input type="text" class="input-field" id="depCatatanInput" placeholder="Contoh: Top up saldo" />
+            
             <div class="btn-row">
               <button type="button" class="btn-primary" id="btnAskDeposit">AJUKAN DEPOSIT QRIS</button>
             </div>
