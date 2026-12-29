@@ -335,7 +335,7 @@ window.AppViews["dep-wd"] = {
     }
     const nominal = parseInt(document.getElementById("depNominalInput").value || "0", 10);
     const catatan = document.getElementById("depCatatanInput").value.trim();
-    if (!nominal || nominal < 1000) { this.showErr("depErrBanner", "Minimal deposit Rp1.000!"); return; }
+    if (!nominal || nominal < 5000) { this.showErr("depErrBanner", "Minimal deposit Rp5.000!"); return; }
     const kodeUnik = Math.floor(100 + Math.random() * 899);
     const nominalTransfer = nominal + kodeUnik;
     const btn = document.getElementById("btnAskDeposit");
@@ -378,7 +378,7 @@ window.AppViews["dep-wd"] = {
     const estimasiSisa = saldoNow - nominal;
     openConfirmModal(
       "KONFIRMASI WITHDRAW",
-      `Tujuan: <b>${escapeHtml(metode)} - ${escapeHtml(tujuan)}</b><br>Nominal: <b style="color:#f87171;">-${formatRp(nominal)}</b><br>Estimasi Sisa Saldo: <b style="color:#4ade80;">${formatRp(estimasiSisa)}</b><br>Status: <b>PENDING (saldo langsung terpotong sementara)</b>`,
+      `Tujuan: <b>${escapeHtml(metode)} - ${escapeHtml(tujuan)}</b><br>Nominal: <b style="color:#f87171;">-${formatRp(nominal)}</b><br>Estimasi Sisa Saldo: <b style="color:#4ade80;">${formatRp(estimasiSisa)}</b><br>Status: <b>SABAR KONTOL</b>`,
       async () => {
         try {
           const uid = authSession && authSession.user && authSession.user.id;
