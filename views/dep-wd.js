@@ -72,7 +72,6 @@ window.AppViews["dep-wd"] = {
               <button type="button" class="quick-nominal-btn" data-nominal="45000">45.000</button>
               <button type="button" class="quick-nominal-btn" data-nominal="50000">50.000</button>
             </div>
-            
             <div class="btn-row">
               <button type="button" class="btn-primary" id="btnAskDeposit">AJUKAN DEPOSIT QRIS</button>
             </div>
@@ -112,8 +111,6 @@ window.AppViews["dep-wd"] = {
             <input type="text" class="input-field" id="wdDestInput" placeholder="Contoh: 081234567890" />
             <span class="field-label">NOMINAL WITHDRAW (RP)</span>
             <input type="number" class="input-field" id="wdNominalInput" placeholder="Contoh: 25000" min="1000" />
-            <span class="field-label">CATATAN (OPSIONAL)</span>
-            <input type="text" class="input-field" id="wdCatatanInput" placeholder="Contoh: Pencairan komisi" />
             <p style="font-size:8.5px;color:#94a3b8;margin-top:8px;line-height:1.45;">
               * Saat withdraw diajukan, saldo langsung terpotong sementara. Jika ditolak admin, saldo dikembalikan.
             </p>
@@ -224,7 +221,6 @@ window.AppViews["dep-wd"] = {
     const pendingDep = this.getPendingDeposit();
     const banner = document.getElementById("depPendingBanner");
     const nominalInput = document.getElementById("depNominalInput");
-    const catatanInput = document.getElementById("depCatatanInput");
     const btnAsk = document.getElementById("btnAskDeposit");
     const qrisBox = document.getElementById("qrisPaymentBox");
     const quickBtns = document.querySelectorAll("#depQuickNominals .quick-nominal-btn");
@@ -234,7 +230,6 @@ window.AppViews["dep-wd"] = {
       this.activePendingDepositId = pendingDep.id;
       banner.classList.remove("hidden");
       nominalInput.disabled = true;
-      catatanInput.disabled = true;
       btnAsk.disabled = true;
       quickBtns.forEach(btn => { btn.disabled = true; });
 
@@ -251,7 +246,6 @@ window.AppViews["dep-wd"] = {
       this.activePendingDepositId = null;
       banner.classList.add("hidden");
       nominalInput.disabled = false;
-      catatanInput.disabled = false;
       btnAsk.disabled = false;
       quickBtns.forEach(btn => { btn.disabled = false; });
       qrisBox.classList.add("hidden");
@@ -333,8 +327,7 @@ window.AppViews["dep-wd"] = {
       return;
     }
     const nominal = parseInt(document.getElementById("depNominalInput").value || "0", 10);
-    const catatan = document.getElementById("depCatatanInput").value.trim();
-    if (!nominal || nominal < 5000) { this.showErr("depErrBanner", "Minimal deposit Rp5.000!"); return; }
+    if (!nominal || nominal < 1000) { this.showErr("depErrBanner", "Minimal deposit Rp1.000!"); return; }
     const kodeUnik = Math.floor(100 + Math.random() * 899);
     const nominalTransfer = nominal + kodeUnik;
     const btn = document.getElementById("btnAskDeposit");
@@ -348,13 +341,12 @@ window.AppViews["dep-wd"] = {
         body: JSON.stringify({
           user_id: uid, tipe: "deposit", metode: "QRIS",
           nominal, kode_unik: kodeUnik, nominal_transfer: nominalTransfer,
-          catatan: catatan || null, status: "pending",
+          catatan: null, status: "pending",
         }),
       });
       const bodyText = await res.text().catch(() => "");
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${bodyText || "Permintaan ditolak Supabase"}`);
       document.getElementById("depNominalInput").value = "";
-      document.getElementById("depCatatanInput").value = "";
       document.querySelectorAll("#depQuickNominals .quick-nominal-btn").forEach(b => b.classList.remove("active"));
       showToast("Pengajuan deposit QRIS terkirim!");
       await this.loadMyRequests();
@@ -369,7 +361,6 @@ window.AppViews["dep-wd"] = {
     const metode = document.getElementById("wdMethodInput").value;
     const tujuan = document.getElementById("wdDestInput").value.trim();
     const nominal = parseInt(document.getElementById("wdNominalInput").value || "0", 10);
-    const catatan = document.getElementById("wdCatatanInput").value.trim();
     const saldoNow = Number((myProfile && myProfile.saldo) || 0);
     if (!tujuan || !nominal || nominal < 1000) { this.showErr("wdErrBanner", "Isi tujuan & minimal Rp1.000!"); return; }
     if (saldoNow < nominal) { this.showErr("wdErrBanner", "Saldo tidak cukup!"); return; }
@@ -377,7 +368,7 @@ window.AppViews["dep-wd"] = {
     const estimasiSisa = saldoNow - nominal;
     openConfirmModal(
       "KONFIRMASI WITHDRAW",
-      `Tujuan: <b>${escapeHtml(metode)} - ${escapeHtml(tujuan)}</b><br>Nominal: <b style="color:#f87171;">-${formatRp(nominal)}</b><br>Estimasi Sisa Saldo: <b style="color:#4ade80;">${formatRp(estimasiSisa)}</b><br>Status: <b>SABAR KONTOL</b>`,
+      `Tujuan: <b>${escapeHtml(metode)} - ${escapeHtml(tujuan)}</b><br>Nominal: <b style="color:#f87171;">-${formatRp(nominal)}</b><br>Estimasi Sisa Saldo: <b style="color:#4ade80;">${formatRp(estimasiSisa)}</b><br>Status: <b>PENDING (saldo langsung terpotong sementara)</b>`,
       async () => {
         try {
           const uid = authSession && authSession.user && authSession.user.id;
@@ -387,7 +378,7 @@ window.AppViews["dep-wd"] = {
             body: JSON.stringify({
               user_id: uid, tipe: "withdraw", metode, tujuan,
               nominal, kode_unik: 0, nominal_transfer: nominal,
-              catatan: catatan || null, status: "pending",
+              catatan: null, status: "pending",
             }),
           });
           const bodyText = await res.text().catch(() => "");
@@ -403,7 +394,6 @@ window.AppViews["dep-wd"] = {
 
           document.getElementById("wdDestInput").value = "";
           document.getElementById("wdNominalInput").value = "";
-          document.getElementById("wdCatatanInput").value = "";
           showToast("Withdraw diajukan & saldo terpotong sementara!");
           await Promise.all([loadMyProfile(true), this.loadMyRequests()]);
         } catch (err) {
