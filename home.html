@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFO A1 - Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #a855f7;
+      --accent-light: #c084fc;
+      --accent-dark: #9333ea;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-glow: rgba(168, 85, 247, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #050508;
+      background-image: radial-gradient(#161622 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 96px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .chamfer-card {
+      background: #232334;
+      padding: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .card-inner {
+      background: #0b0b12;
+      padding: 16px;
+      clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .role-pill {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 9px;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .label-muted {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: #7c7c96;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 8px;
+      letter-spacing: 1.2px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      display: block;
+      margin: 8px 0 4px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 11px;
+      outline: none;
+      transition: 0.2s;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .input-field:focus { border-color: var(--accent); }
+    .input-field:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+      color: #0b0b12;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #171726;
+      border: 1px solid #2b2b42;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent-light); }
+
+    .btn-danger-full {
+      width: 100%;
+      background: #231419;
+      border: 1px solid #4c232f;
+      color: #f87171;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      transition: 0.2s;
+    }
+
+    .btn-danger-full:hover { background: #361822; border-color: #ef4444; }
+    .btn-danger-full:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+
+    .saldo-hero {
+      background: linear-gradient(135deg, #131320, #0d0d16);
+      border: 1px solid #27273c;
+      padding: 16px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .saldo-label { font-size: 9px; letter-spacing: 1.5px; color: #94a3b8; text-transform: uppercase; }
+    .saldo-amount { font-size: 26px; font-weight: 700; color: #4ade80; margin-top: 6px; letter-spacing: 0.5px; }
+    .saldo-sub { font-size: 9.5px; color: #7c7c96; margin-top: 4px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+    .stat-box {
+      background: #10101a;
+      border: 1px solid #232334;
+      padding: 12px 10px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .stat-val { font-size: 16px; font-weight: 700; color: var(--accent-light); }
+    .stat-lbl { font-size: 8px; color: #7c7c96; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; }
+
+    .pkg-grid, .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .mode-grid { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
+
+    .pkg-chip {
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      color: #cbd5e1;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .pkg-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-light); }
+    .pkg-dur { font-size: 11px; font-weight: 700; display: block; }
+    .pkg-price { font-size: 9px; color: #4ade80; display: block; margin-top: 3px; }
+
+    .gen-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .btn-gen {
+      background: #19152b;
+      border: 1px solid var(--accent-dark);
+      color: var(--accent-light);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .success-card, .qris-box {
+      margin-top: 12px;
+      background: rgba(34, 197, 94, 0.09);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 12px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .qris-box { background: rgba(168, 85, 247, 0.09); border-color: var(--accent); }
+
+    .pending-lock-banner {
+      margin-top: 10px;
+      padding: 9px 10px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #facc15;
+      font-size: 9px;
+      line-height: 1.45;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .qris-img-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 12px;
+      background: #12121d;
+      border: 1px solid #2b2b42;
+    }
+
+    .qris-img-wrap img { width: 196px; height: 196px; object-fit: contain; background: #ffffff; padding: 8px; border-radius: 6px; }
+
+    .qris-locked-pill {
+      display: inline-block;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .success-head { display: flex; justify-content: space-between; align-items: center; color: #4ade80; font-size: 10.5px; font-weight: 700; margin-bottom: 6px; }
+    .success-body { font-size: 9.5px; color: #e2e8f0; line-height: 1.55; margin-bottom: 8px; }
+
+    .key-item, .log-item {
+      background: #10101a;
+      border: 1px solid #232334;
+      padding: 11px;
+      margin-top: 8px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .key-top, .log-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .key-code { font-size: 12px; font-weight: 700; color: #f8fafc; letter-spacing: 0.8px; word-break: break-all; }
+
+    .log-aksi { font-size: 10px; font-weight: 700; color: var(--accent-light); }
+    .log-aksi.in { color: #4ade80; }
+    .log-aksi.out { color: #f87171; }
+    .log-aksi.key { color: #38bdf8; }
+    .log-aksi.pending { color: #facc15; }
+    .log-time { font-size: 8px; color: #64748b; }
+
+    .key-meta, .log-body { font-size: 9px; color: #94a3b8; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .key-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+
+    .badge { font-size: 8px; font-weight: 700; letter-spacing: 0.8px; padding: 3px 6px; text-transform: uppercase; white-space: nowrap; }
+    .badge.active { color: #4ade80; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge.idle { color: #facc15; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); }
+    .badge.off { color: #f87171; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .btn-sm {
+      background: #171726;
+      border: 1px solid #2b2b42;
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 7px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.2s;
+    }
+
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent-light); }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+    .filter-chip {
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      color: #94a3b8;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .filter-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-light); }
+
+    .info-row { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; padding: 7px 0; border-bottom: 1px solid #1a1a28; gap: 8px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { color: #7c7c96; }
+    .info-val { color: #e2e8f0; font-weight: 600; text-align: right; word-break: break-all; }
+
+    .log-scroll { max-height: 460px; overflow-y: auto; padding-right: 2px; }
+    .empty-msg { font-size: 10px; color: #64748b; text-align: center; padding: 16px 0; }
+
+    .err-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+      font-size: 9px;
+      line-height: 1.45;
+      word-break: break-word;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 8, 13, 0.96);
+      border-top: 1px solid #1e1e2e;
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .nav-inner { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(5, 1fr); }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: #64647d;
+      padding: 12px 2px;
+      font-size: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+    }
+
+    .nav-item.active { color: var(--accent-light); border-top-color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box { width: 100%; max-width: 360px; }
+
+    .summary-box {
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      padding: 10px;
+      margin: 8px 0 10px;
+      font-size: 9.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #141422;
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      padding: 8px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 130;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Berhasil!</div>
+
+  <main class="app" id="mainApp">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" id="topBrandLogo">A1</div>
+        <span class="brand-name" id="topBrandName">INFO A1</span>
+      </div>
+      <span class="role-pill" id="topRolePill">RESELLER</span>
+    </header>
+
+    <section class="saldo-hero">
+      <div class="saldo-label">SALDO TERSEDIA</div>
+      <div class="saldo-amount" id="homeSaldo">Rp0</div>
+      <div class="saldo-sub" id="homeUserSub">-</div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statMyKeys">0</div>
+        <div class="stat-lbl">TOTAL KEY SAYA</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statSpent" style="font-size:13px;">Rp0</div>
+        <div class="stat-lbl">EST. BELANJA</div>
+      </div>
+    </section>
+
+    <section class="chamfer-card">
+      <div class="card-inner">
+        <span class="label-muted">AKSI CEPAT</span>
+        <div class="btn-row" style="margin-top:0;">
+          <a href="buat-key.html" class="btn-primary" style="flex:1;">+ BUAT KEY</a>
+          <a href="dep-wd.html" class="btn-secondary" style="flex:1;">DEP / WD</a>
+        </div>
+        <div class="btn-row">
+          <a href="riwayat.html" class="btn-secondary" style="flex:1;">LIHAT RIWAYAT</a>
+          <button type="button" class="btn-secondary" style="flex:1;" id="btnHomeRefresh">REFRESH</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chamfer-card">
+      <div class="card-inner">
+        <span class="label-muted">DAFTAR HARGA PAKET</span>
+        <div class="info-row"><span class="info-key">6 JAM</span><span class="info-val" style="color:#4ade80;">Rp3.000</span></div>
+        <div class="info-row"><span class="info-key">3 HARI</span><span class="info-val" style="color:#4ade80;">Rp8.000</span></div>
+        <div class="info-row"><span class="info-key">7 HARI</span><span class="info-val" style="color:#4ade80;">Rp15.000</span></div>
+        <p style="font-size:8.5px;color:#7c7c96;margin-top:8px;line-height:1.45;">
+          * Masa aktif key baru mulai berjalan saat pelanggan pertama kali login menggunakan key tersebut.
+        </p>
+      </div>
+    </section>
+  </main>
+
+
+
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="nav-inner">
+      <a href="home.html" class="nav-item active">Home</a>
+      <a href="buat-key.html" class="nav-item">Buat Key</a>
+      <a href="dep-wd.html" class="nav-item">Dep/WD</a>
+      <a href="riwayat.html" class="nav-item">Riwayat</a>
+      <a href="akun.html" class="nav-item">Akun</a>
+    </div>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
+    const DEFAULT_THEME_COLOR = "#a855f7";
+    const SESSION_KEY = "infoa1_reseller_session";
+    const PACKAGE_PRICES = { "6 JAM": 3000, "3 HARI": 8000, "7 HARI": 15000 };
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function formatRp(num) { return "Rp" + Number(num || 0).toLocaleString("id-ID"); }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return "-";
+      return dt.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function shortRef(row) {
+      if (!row) return "-";
+      const idStr = String(row.id || "");
+      return idStr ? idStr.slice(0, 8).toUpperCase() : String(row.tipe || "-").toUpperCase();
+    }
+
+    function adjustHex(hex, amount) {
+      const clean = (hex || DEFAULT_THEME_COLOR).replace("#", "");
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000ff) + amount));
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || DEFAULT_THEME_COLOR).replace("#", "");
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(168,85,247,${alpha})`;
+      return `rgba(${(parseInt(clean, 16) >> 16) & 255}, ${(parseInt(clean, 16) >> 8) & 255}, ${parseInt(clean, 16) & 255}, ${alpha})`;
+    }
+
+    function applyThemeColor(hex) {
+      const valid = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : DEFAULT_THEME_COLOR;
+      const root = document.documentElement.style;
+      root.setProperty("--accent", valid);
+      root.setProperty("--accent-light", adjustHex(valid, 28));
+      root.setProperty("--accent-dark", adjustHex(valid, -28));
+      root.setProperty("--accent-soft", hexToRgba(valid, 0.18));
+      root.setProperty("--accent-glow", hexToRgba(valid, 0.45));
+    }
+
+    let authSession = null;
+    let myProfile = null;
+    let qrisUrlFromDB = "";
+
+    function loadStoredSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.access_token) ? parsed : null;
+      } catch (_) { return null; }
+    }
+
+    function saveSession(sessionObj) {
+      authSession = sessionObj;
+      if (sessionObj) localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    function getHeaders(extra = {}) {
+      const token = (authSession && authSession.access_token) ? authSession.access_token : SUPABASE_KEY;
+      return { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...extra };
+    }
+
+    function redirectToLogin() {
+      saveSession(null);
+      window.location.href = "index.html";
+    }
+
+    async function refreshSession() {
+      if (!authSession || !authSession.refresh_token) return false;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: authSession.refresh_token }),
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && data.access_token) { saveSession(data); return true; }
+      } catch (_) {}
+      return false;
+    }
+
+    async function authFetch(url, options = {}) {
+      let res = await fetch(url, { ...options, headers: getHeaders(options.headers || {}) });
+      if (res.status === 401 && authSession && authSession.refresh_token) {
+        const ok = await refreshSession();
+        if (ok) res = await fetch(url, { ...options, headers: getHeaders(options.headers || {}) });
+        else { redirectToLogin(); throw new Error("Sesi berakhir, silakan login ulang."); }
+      }
+      return res;
+    }
+
+    async function rpcCall(fnName, bodyObj) {
+      const res = await authFetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, { method: "POST", body: JSON.stringify(bodyObj || {}) });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function verifyCurrentPassword(password) {
+      const email = (myProfile && myProfile.email) || (authSession && authSession.user && authSession.user.email);
+      if (!email || !password) return false;
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      return res.ok;
+    }
+
+    async function loadThemeFromDB() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/pengaturan_sistem?id=eq.1&select=theme_color,brand_name,brand_logo_text,brand_logo_url,qris_url`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          const s = rows[0];
+          if (s.theme_color) applyThemeColor(s.theme_color);
+          document.getElementById("topBrandName").textContent = s.brand_name || "INFO A1";
+          const logoEl = document.getElementById("topBrandLogo");
+          if (s.brand_logo_url) logoEl.innerHTML = `<img src="${escapeHtml(s.brand_logo_url)}" alt="logo" />`;
+          else logoEl.textContent = s.brand_logo_text || "A1";
+          qrisUrlFromDB = (s.qris_url || "").trim();
+          if (typeof applyQrisImage === "function") applyQrisImage(qrisUrlFromDB);
+        }
+      } catch (_) {}
+    }
+
+    async function loadMyProfile() {
+      const uid = authSession && authSession.user && authSession.user.id;
+      if (!uid) return;
+      const res = await authFetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=*`);
+      if (!res.ok) throw new Error("Gagal memuat profil");
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        myProfile = rows[0];
+        document.getElementById("topRolePill").textContent = myProfile.role === "admin" ? "ADMIN" : "RESELLER";
+        if (typeof renderProfileUI === "function") renderProfileUI();
+      }
+    }
+
+    window.copyText = (txt) => navigator.clipboard.writeText(txt).then(() => showToast("Tersalin!"));
+
+    async function ensureSession() {
+      const stored = loadStoredSession();
+      if (!stored) { redirectToLogin(); return false; }
+      authSession = stored;
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (stored.expires_at && nowSec >= stored.expires_at - 30) {
+        const ok = await refreshSession();
+        if (!ok) { redirectToLogin(); return false; }
+      }
+      return true;
+    }
+
+    function renderProfileUI() {
+      if (!myProfile) return;
+      const nama = myProfile.nama || (myProfile.email ? myProfile.email.split("@")[0] : "Reseller");
+      document.getElementById("homeSaldo").textContent = formatRp(myProfile.saldo);
+      document.getElementById("homeUserSub").textContent = `${nama} • ${myProfile.email || "-"}`;
+    }
+
+    async function loadMyKeyStats() {
+      const uid = authSession && authSession.user && authSession.user.id;
+      if (!uid) return;
+      try {
+        const res = await authFetch(`${SUPABASE_URL}/rest/v1/kunci_akses?created_by=eq.${encodeURIComponent(uid)}&select=type_kunci`);
+        if (!res.ok) return;
+        const rows = await res.json();
+        const totalSpent = rows.reduce((acc, k) => acc + (PACKAGE_PRICES[String(k.type_kunci || "").toUpperCase()] || 0), 0);
+        document.getElementById("statMyKeys").textContent = String(rows.length);
+        document.getElementById("statSpent").textContent = formatRp(totalSpent);
+      } catch (_) {}
+    }
+
+    async function refreshAll() {
+      await loadThemeFromDB();
+      await loadMyProfile();
+      await loadMyKeyStats();
+    }
+
+    document.getElementById("btnHomeRefresh").addEventListener("click", async () => {
+      await refreshAll();
+      showToast("Data & tema diperbarui!");
+    });
+
+    (async function init() {
+      if (await ensureSession()) await refreshAll();
+    })();
+  </script>
+</body>
+</html>
