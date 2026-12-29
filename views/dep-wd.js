@@ -217,7 +217,7 @@ window.AppViews["dep-wd"] = {
       const kodeUnik = (isDep && r.kode_unik) ? ` • Kode Unik: <b>${escapeHtml(r.kode_unik)}</b>` : "";
       const meta = isDep
         ? `Metode: QRIS • Dasar: ${formatRp(r.nominal)}${kodeUnik} • Transfer: <b>${formatRp(nominalTransfer)}</b>`
-        : `Tujuan: ${escapeHtml(r.metode || "-")} (${escapeHtml(r.tujuan || "-")}) • Nominal: <b>${formatRp(r.nominal)}</b><br><span style="color:#facc15;">Saldo sudah terpotong sementara (menunggu konfirmasi admin)</span>`;
+        : `Tujuan: ${escapeHtml(r.metode || "-")} (${escapeHtml(r.tujuan || "-")}) • Nominal: <b>${formatRp(r.nominal)}</b><br><span style="color:#facc15;">-</span>`;
       const cancelBtn = (isDep && isPending)
         ? `<div style="margin-top:8px;"><button type="button" class="btn-danger-full" style="padding:8px;font-size:9px;" onclick="window.AppViews['dep-wd'].cancelDepositById('${escapeHtml(r.id)}')">BATALKAN DEPOSIT</button></div>`
         : "";
