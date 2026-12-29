@@ -9,6 +9,38 @@ window.AppViews["dep-wd"] = {
 
   render(container) {
     container.innerHTML = `
+      <style>
+        .quick-nominal-grid {
+          display:grid;
+          grid-template-columns:repeat(5, minmax(0, 1fr));
+          gap:6px;
+          margin-top:8px;
+        }
+        .quick-nominal-btn {
+          background:rgba(15,23,42,0.72);
+          color:#e2e8f0;
+          border:1px solid rgba(148,163,184,0.22);
+          border-radius:8px;
+          padding:8px 4px;
+          font-size:10px;
+          font-weight:700;
+          cursor:pointer;
+          transition:all .14s ease;
+        }
+        .quick-nominal-btn:hover:not(:disabled) {
+          border-color:#22c55e;
+          color:#4ade80;
+        }
+        .quick-nominal-btn.active {
+          background:rgba(34,197,94,0.18);
+          border-color:#22c55e;
+          color:#4ade80;
+        }
+        .quick-nominal-btn:disabled {
+          opacity:0.45;
+          cursor:not-allowed;
+        }
+      </style>
       <section class="chamfer-card">
         <div class="card-inner">
           <span class="label-muted">DEPOSIT & WITHDRAW (PERSETUJUAN DB)</span>
@@ -28,6 +60,18 @@ window.AppViews["dep-wd"] = {
             </div>
             <span class="field-label">NOMINAL DASAR DEPOSIT (RP)</span>
             <input type="number" class="input-field" id="depNominalInput" placeholder="Contoh: 10000" min="1000" />
+            <div class="quick-nominal-grid" id="depQuickNominals">
+              <button type="button" class="quick-nominal-btn" data-nominal="5000">5.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="10000">10.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="15000">15.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="20000">20.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="25000">25.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="30000">30.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="35000">35.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="40000">40.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="45000">45.000</button>
+              <button type="button" class="quick-nominal-btn" data-nominal="50000">50.000</button>
+            </div>
             <span class="field-label">CATATAN (OPSIONAL)</span>
             <input type="text" class="input-field" id="depCatatanInput" placeholder="Contoh: Top up saldo" />
             <div class="btn-row">
@@ -94,6 +138,25 @@ window.AppViews["dep-wd"] = {
     `;
 
     this.mode = "deposit";
+
+    const syncQuickNominalActive = () => {
+      const val = String(document.getElementById("depNominalInput")?.value || "").trim();
+      document.querySelectorAll("#depQuickNominals .quick-nominal-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nominal === val);
+      });
+    };
+
+    document.querySelectorAll("#depQuickNominals .quick-nominal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("depNominalInput");
+        if (!input || input.disabled) return;
+        input.value = btn.dataset.nominal;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        syncQuickNominalActive();
+      });
+    });
+
+    document.getElementById("depNominalInput").addEventListener("input", syncQuickNominalActive);
 
     document.querySelectorAll("#depWdModeChips .pkg-chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -165,6 +228,7 @@ window.AppViews["dep-wd"] = {
     const catatanInput = document.getElementById("depCatatanInput");
     const btnAsk = document.getElementById("btnAskDeposit");
     const qrisBox = document.getElementById("qrisPaymentBox");
+    const quickBtns = document.querySelectorAll("#depQuickNominals .quick-nominal-btn");
     if (!banner || !qrisBox) return;
 
     if (pendingDep) {
@@ -173,6 +237,7 @@ window.AppViews["dep-wd"] = {
       nominalInput.disabled = true;
       catatanInput.disabled = true;
       btnAsk.disabled = true;
+      quickBtns.forEach(btn => { btn.disabled = true; });
 
       const refLabel = shortRef(pendingDep);
       const nominalTransfer = pendingDep.nominal_transfer || pendingDep.nominal || 0;
@@ -189,6 +254,7 @@ window.AppViews["dep-wd"] = {
       nominalInput.disabled = false;
       catatanInput.disabled = false;
       btnAsk.disabled = false;
+      quickBtns.forEach(btn => { btn.disabled = false; });
       qrisBox.classList.add("hidden");
     }
   },
@@ -290,6 +356,7 @@ window.AppViews["dep-wd"] = {
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${bodyText || "Permintaan ditolak Supabase"}`);
       document.getElementById("depNominalInput").value = "";
       document.getElementById("depCatatanInput").value = "";
+      document.querySelectorAll("#depQuickNominals .quick-nominal-btn").forEach(b => b.classList.remove("active"));
       showToast("Pengajuan deposit QRIS terkirim!");
       await this.loadMyRequests();
     } catch (err) {
